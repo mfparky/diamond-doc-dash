@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -26,6 +26,7 @@ export type Database = {
           user_id: string
           workouts_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           achievement_from?: string | null
           achievement_to?: string | null
@@ -66,6 +67,7 @@ export type Database = {
           team_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_id: string
@@ -110,6 +112,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -136,7 +139,7 @@ export type Database = {
       }
       lineups: {
         Row: {
-          batting_order: Json
+          batting_order: NonNullable<Json>
           created_at: string
           date: string
           id: string
@@ -144,8 +147,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          batting_order?: Json
+          batting_order?: NonNullable<Json>
           created_at?: string
           date: string
           id?: string
@@ -154,7 +158,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          batting_order?: Json
+          batting_order?: NonNullable<Json>
           created_at?: string
           date?: string
           id?: string
@@ -190,6 +194,7 @@ export type Database = {
           video_url_1: string | null
           video_url_2: string | null
         }
+        ComputedFields: never
         Insert: {
           coach_notes?: string | null
           created_at?: string
@@ -271,6 +276,7 @@ export type Database = {
           x_location: number
           y_location: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -319,15 +325,16 @@ export type Database = {
           id: string
           pitcher_id: string
           source_filename: string | null
-          stats: Json
+          stats: NonNullable<Json>
           uploaded_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           pitcher_id: string
           source_filename?: string | null
-          stats?: Json
+          stats?: NonNullable<Json>
           uploaded_at?: string
           user_id: string
         }
@@ -335,7 +342,7 @@ export type Database = {
           id?: string
           pitcher_id?: string
           source_filename?: string | null
-          stats?: Json
+          stats?: NonNullable<Json>
           uploaded_at?: string
           user_id?: string
         }
@@ -365,6 +372,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           baseball_iq_rating?: string | null
@@ -410,7 +418,7 @@ export type Database = {
           coach_context: string | null
           created_at: string
           id: string
-          metric_adjustments: Json
+          metric_adjustments: NonNullable<Json>
           narrative_areas: string | null
           narrative_strengths: string | null
           narrative_summary: string | null
@@ -427,11 +435,12 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           coach_context?: string | null
           created_at?: string
           id?: string
-          metric_adjustments?: Json
+          metric_adjustments?: NonNullable<Json>
           narrative_areas?: string | null
           narrative_strengths?: string | null
           narrative_summary?: string | null
@@ -452,7 +461,7 @@ export type Database = {
           coach_context?: string | null
           created_at?: string
           id?: string
-          metric_adjustments?: Json
+          metric_adjustments?: NonNullable<Json>
           narrative_areas?: string | null
           narrative_strengths?: string | null
           narrative_summary?: string | null
@@ -494,6 +503,7 @@ export type Database = {
           team_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -534,6 +544,7 @@ export type Database = {
           owner_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           achievement_from?: string | null
           achievement_to?: string | null
@@ -568,39 +579,40 @@ export type Database = {
       }
       tournament_pitch_plans: {
         Row: {
-          catchers: Json
+          catchers: NonNullable<Json>
           created_at: string
-          entries: Json
+          entries: NonNullable<Json>
           id: string
           notes: string | null
-          roster: Json
-          schedule: Json
+          roster: NonNullable<Json>
+          schedule: NonNullable<Json>
           tournament_name: string
           tournament_slug: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          catchers?: Json
+          catchers?: NonNullable<Json>
           created_at?: string
-          entries?: Json
+          entries?: NonNullable<Json>
           id?: string
           notes?: string | null
-          roster?: Json
-          schedule?: Json
+          roster?: NonNullable<Json>
+          schedule?: NonNullable<Json>
           tournament_name: string
           tournament_slug: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          catchers?: Json
+          catchers?: NonNullable<Json>
           created_at?: string
-          entries?: Json
+          entries?: NonNullable<Json>
           id?: string
           notes?: string | null
-          roster?: Json
-          schedule?: Json
+          roster?: NonNullable<Json>
+          schedule?: NonNullable<Json>
           tournament_name?: string
           tournament_slug?: string
           updated_at?: string
@@ -617,6 +629,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           created_at?: string
@@ -652,6 +665,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attachment_url?: string | null
           created_at?: string
@@ -712,6 +726,7 @@ export type Database = {
           pitcher_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           created_at?: string
@@ -756,7 +771,7 @@ export type Database = {
     Functions: {
       create_team: { Args: { p_team_name: string }; Returns: string }
       get_my_team_memberships: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           role: string
           team_id: string
