@@ -65,16 +65,15 @@ const Index = () => {
   const { toast } = useToast();
 
   const moreSheetItems: MoreSheetItem[] = [
-    // Charting — mostly a preseason activity (setting up live/bullpen/game
-    // charting), grouped with the other occasional setup & planning tools
-    // rather than elevated above them.
+    // Game day — the dugout shelf. These are the tools a coach reaches for
+    // between innings, so they stay expanded at the top of the sheet.
     {
       id: 'game-mode',
       label: 'Live pitch counter',
       description: 'Live pitch-by-pitch counter',
       icon: <Gamepad2 className="w-5 h-5" />,
       onSelect: () => navigate('/counter'),
-      group: 'Charting',
+      group: 'Game day',
     },
     {
       id: 'games',
@@ -82,17 +81,41 @@ const Index = () => {
       description: 'Review past games & strike %',
       icon: <ListChecks className="w-5 h-5" />,
       onSelect: () => navigate('/game-log'),
-      group: 'Charting',
+      group: 'Game day',
+    },
+    {
+      id: 'scan',
+      label: 'Scan paper form',
+      description: 'Capture a printed pitch chart',
+      icon: <Camera className="w-5 h-5" />,
+      onSelect: () => setShowFormScanner(true),
+      group: 'Game day',
+    },
+    {
+      id: 'print-form',
+      label: 'Print pitch chart',
+      description: 'Open a printable session sheet',
+      icon: <Printer className="w-5 h-5" />,
+      onSelect: () => navigate('/print-form'),
+      group: 'Game day',
+    },
+    {
+      id: 'print-live-abs',
+      label: 'Print Live ABs form',
+      description: 'Open a printable Live ABs sheet',
+      icon: <ClipboardList className="w-5 h-5" />,
+      onSelect: () => navigate('/print-live-abs'),
+      group: 'Game day',
     },
 
-    // Team setup & planning
+    // Team — roster, access, and planning. Occasional setup work.
     {
       id: 'roster',
       label: 'Manage roster',
       description: 'Add or edit pitchers',
       icon: <Settings className="w-5 h-5" />,
       onSelect: () => setShowRosterManagement(true),
-      group: 'Team Setup & Planning',
+      group: 'Team',
     },
     {
       id: 'scorekeepers',
@@ -100,7 +123,7 @@ const Index = () => {
       description: 'Grant pitch-counter-only access',
       icon: <Users className="w-5 h-5" />,
       onSelect: () => setShowScorekeepers(true),
-      group: 'Team Setup & Planning',
+      group: 'Team',
     },
     {
       id: 'create-or-join-team',
@@ -108,7 +131,7 @@ const Index = () => {
       description: 'Start a new team, or join one with a code',
       icon: <Users className="w-5 h-5" />,
       onSelect: () => setShowCreateOrJoinTeam(true),
-      group: 'Team Setup & Planning',
+      group: 'Team',
     },
     ...(isPlatformAdmin
       ? [
@@ -118,25 +141,25 @@ const Index = () => {
             description: 'Approve or reject new coach signups',
             icon: <UserCheck className="w-5 h-5" />,
             onSelect: () => setShowPendingApprovals(true),
-            group: 'Team Setup & Planning',
+            group: 'Team',
           } satisfies MoreSheetItem,
         ]
       : []),
-    {
-      id: 'lineup',
-      label: 'Lineup planner',
-      description: 'Auto-generate a batting order from each player’s stats',
-      icon: <ListOrdered className="w-5 h-5" />,
-      onSelect: () => navigate('/lineup'),
-      group: 'Team Setup & Planning',
-    },
     {
       id: 'planner',
       label: 'Pitching planner',
       description: 'Plan weekends or tournaments, OBA rest rules enforced',
       icon: <CalendarClock className="w-5 h-5" />,
       onSelect: () => navigate('/planner'),
-      group: 'Team Setup & Planning',
+      group: 'Team',
+    },
+    {
+      id: 'lineup',
+      label: 'Lineup planner',
+      description: 'Auto-generate a batting order from each player’s stats',
+      icon: <ListOrdered className="w-5 h-5" />,
+      onSelect: () => navigate('/lineup'),
+      group: 'Team',
     },
     ...(dashboardSettings.workoutsEnabled
       ? [
@@ -146,19 +169,19 @@ const Index = () => {
             description: 'Track workout completions',
             icon: <ShieldCheck className="w-5 h-5" />,
             onSelect: () => navigate('/accountability'),
-            group: 'Team Setup & Planning',
+            group: 'Team',
           } satisfies MoreSheetItem,
         ]
       : []),
 
-    // Season analytics
+    // Season — analytics that matter once outings have accumulated.
     {
       id: 'upload-stats',
       label: 'Upload season stats',
       description: 'Import a GameChanger CSV to power health reports',
       icon: <FileSpreadsheet className="w-5 h-5" />,
       onSelect: () => setShowStatUpload(true),
-      group: 'Season Analytics',
+      group: 'Season',
     },
     {
       id: 'report-card',
@@ -166,7 +189,7 @@ const Index = () => {
       description: 'AI-drafted mid-season reviews, coach-edited',
       icon: <FileText className="w-5 h-5" />,
       onSelect: () => navigate('/report-card'),
-      group: 'Season Analytics',
+      group: 'Season',
     },
     ...(isRankingsAdmin
       ? [
@@ -176,43 +199,19 @@ const Index = () => {
             description: 'Composite Player Value + Reef line from uploaded stats',
             icon: <Trophy className="w-5 h-5" />,
             onSelect: () => navigate('/rankings'),
-            group: 'Season Analytics',
+            group: 'Season',
           } satisfies MoreSheetItem,
         ]
       : []),
 
-    // Utilities
-    {
-      id: 'scan',
-      label: 'Scan paper form',
-      description: 'Capture a printed pitch chart',
-      icon: <Camera className="w-5 h-5" />,
-      onSelect: () => setShowFormScanner(true),
-      group: 'Utilities',
-    },
-    {
-      id: 'print-form',
-      label: 'Print pitch chart',
-      description: 'Open a printable session sheet',
-      icon: <Printer className="w-5 h-5" />,
-      onSelect: () => navigate('/print-form'),
-      group: 'Utilities',
-    },
-    {
-      id: 'print-live-abs',
-      label: 'Print Live ABs form',
-      description: 'Open a printable Live ABs sheet',
-      icon: <ClipboardList className="w-5 h-5" />,
-      onSelect: () => navigate('/print-live-abs'),
-      group: 'Utilities',
-    },
+    // App — rare configuration.
     {
       id: 'calibrate',
       label: 'Calibrate strike zone',
       description: 'Tune the scanner alignment',
       icon: <ScanLine className="w-5 h-5" />,
       onSelect: () => navigate('/calibrate'),
-      group: 'Utilities',
+      group: 'App',
     },
     {
       id: 'settings',
@@ -220,7 +219,7 @@ const Index = () => {
       description: 'App preferences (workouts toggle, etc.)',
       icon: <SlidersHorizontal className="w-5 h-5" />,
       onSelect: () => setShowSettings(true),
-      group: 'Utilities',
+      group: 'App',
     },
   ];
 
@@ -343,12 +342,7 @@ const Index = () => {
 
       {/* Mobile-only header — hidden on sm+ since the rail replaces it. */}
       <div className="sm:hidden">
-        <Header
-          onAddOuting={() => setShowOutingForm(true)}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          onOpenMore={() => setShowMoreSheet(true)}
-        />
+        <Header />
       </div>
 
       {/* Pull-to-refresh indicator */}

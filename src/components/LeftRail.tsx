@@ -61,18 +61,9 @@ export function LeftRail({
           active={activeTab === 'team'}
           onClick={handleTeam}
         />
+        <RailButton icon={Plus} label="Log outing" onClick={onAddOuting} />
         <RailButton icon={MoreHorizontal} label="More" onClick={onOpenMore} />
       </nav>
-
-      {/* Big primary action — Log Outing */}
-      <button
-        type="button"
-        onClick={onAddOuting}
-        className="mt-4 flex items-center justify-center gap-2 w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold shadow-sm hover:bg-primary/90 transition-colors"
-      >
-        <Plus className="w-4 h-4" />
-        Log Outing
-      </button>
 
       {/* Theme toggle in the footer so it's still reachable when the mobile
           header is hidden on sm+. */}

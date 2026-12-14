@@ -15,7 +15,15 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'sans-serif'],
+        display: ['Barlow Condensed', 'sans-serif'],
+      },
+      borderRadius: {
+        sm: '2px',
+        md: '3px',
+        lg: '4px',
+        xl: '6px',
+        '2xl': '8px',
+        '3xl': '12px',
       },
       colors: {
         border: "hsl(var(--border))",
