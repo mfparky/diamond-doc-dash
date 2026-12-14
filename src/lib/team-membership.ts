@@ -1,8 +1,8 @@
 import { supabase } from '@/integrations/supabase/client';
 
-export type TeamRole = 'owner' | 'member' | 'scorekeeper';
+export type TeamRole = 'owner' | 'admin' | 'member' | 'scorekeeper';
 
-const ROLE_PRIORITY: Record<string, number> = { owner: 3, member: 2, scorekeeper: 1 };
+const ROLE_PRIORITY: Record<string, number> = { owner: 4, admin: 3, member: 2, scorekeeper: 1 };
 
 /**
  * Picks the user's highest-privilege team membership (owner > member > scorekeeper).
