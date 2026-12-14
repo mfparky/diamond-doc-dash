@@ -161,10 +161,12 @@ export function OutingForm({ pitchers, onSubmit, onCancel, defaultPitcherName }:
     }
 
     const pitchesToSave = plottedPitches.length > 0 ? plottedPitches : undefined;
+    const selectedPitcher = pitchers.find(p => p.name === formData.pitcherName);
 
     setIsSubmitting(true);
     try {
       await onSubmit({
+        pitcherId: selectedPitcher?.id,
         pitcherName: formData.pitcherName,
         date: formData.date,
         eventType: formData.eventType as Outing['eventType'],

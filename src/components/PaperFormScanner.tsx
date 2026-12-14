@@ -175,6 +175,7 @@ export function PaperFormScanner({ open, onClose, pitchers, pitchTypes = DEFAULT
 
       const outingData: Omit<Outing, 'id' | 'timestamp'> = {
         date: editDate,
+        pitcherId: pitcher.id,
         pitcherName: pitcher.name,
         eventType: editEventType,
         pitchCount,

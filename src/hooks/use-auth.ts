@@ -9,13 +9,19 @@ export function useAuth() {
   const [pendingApproval, setPendingApproval] = useState(false);
   const initialCheckDone = useRef(false);
 
-  const checkApproval = async (userId: string): Promise<boolean> => {
-    const { data } = await supabase
+  // Returns true/false when the check succeeds, null when it couldn't be completed
+  // (e.g. network failure) so callers don't sign out approved users on transient errors.
+  const checkApproval = async (userId: string): Promise<boolean | null> => {
+    const { data, error } = await supabase
       .from('user_approvals')
       .select('status')
       .eq('user_id', userId)
       .maybeSingle();
 
+    if (error) {
+      console.error('Approval check failed:', error);
+      return null;
+    }
     if (!data) return false;
     return data.status === 'approved';
   };
@@ -56,7 +62,7 @@ export function useAuth() {
 
     checkApproval(session.user.id).then(async (approved) => {
       if (cancelled) return;
-      if (!approved) {
+      if (approved === false) {
         setPendingApproval(true);
         setSession(null);
         setUser(null);
@@ -79,7 +85,7 @@ export function useAuth() {
 
     if (!error && data.user) {
       const approved = await checkApproval(data.user.id);
-      if (!approved) {
+      if (approved === false) {
         await supabase.auth.signOut();
         setPendingApproval(true);
         return { error: { message: 'Your account is pending approval. You will be notified when approved.' } as any };
