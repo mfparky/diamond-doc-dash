@@ -11,6 +11,7 @@ import { FlipCounter } from '@/components/FlipCounter';
 
 import { VelocityScale } from '@/components/VelocityScale';
 import { DateRangePicker } from '@/components/DateRangePicker';
+import { currentSeasonRange } from '@/lib/season';
 import { WorkoutLeaderboard } from '@/components/WorkoutLeaderboard';
 import { useShowWorkoutLeaderboard } from '@/hooks/use-team-dashboard-prefs';
 import { PitcherRecord } from '@/hooks/use-pitchers';
@@ -72,18 +73,9 @@ export function CombinedDashboard({ outings, pitcherPitchTypes, parentMode = fal
   const [filterPitchType, setFilterPitchType] = useState<number | null>(null);
   const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
   
-  // Default season range: Dec 1 → Nov 30. The season that contains today
-  // starts the previous December once we're past November.
-  const [seasonStart, setSeasonStart] = useState<Date>(() => {
-    const now = new Date();
-    const startYear = now.getMonth() >= 11 ? now.getFullYear() : now.getFullYear() - 1;
-    return new Date(startYear, 11, 1);
-  });
-  const [seasonEnd, setSeasonEnd] = useState<Date>(() => {
-    const now = new Date();
-    const startYear = now.getMonth() >= 11 ? now.getFullYear() : now.getFullYear() - 1;
-    return new Date(startYear + 1, 10, 30);
-  });
+  // Default season range: Dec 1 → Nov 30 containing today
+  const [seasonStart, setSeasonStart] = useState<Date>(() => currentSeasonRange().start);
+  const [seasonEnd, setSeasonEnd] = useState<Date>(() => currentSeasonRange().end);
   const [totalWorkoutsCompleted, setTotalWorkoutsCompleted] = useState(0);
   const [teamPitchers, setTeamPitchers] = useState<PitcherRecord[]>([]);
   const [leaderboardDates, setLeaderboardDates] = useState<{ from?: Date; to?: Date }>({});

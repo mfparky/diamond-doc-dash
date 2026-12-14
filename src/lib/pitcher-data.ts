@@ -16,13 +16,24 @@ export const initialPitchers: Pitcher[] = [
   { id: '13', name: 'Will Smith', sevenDayPulse: 0, strikePercentage: 0, maxVelo: 0, lastOuting: '', lastPitchCount: 0, restStatus: { type: 'no-data' }, notes: '', outings: [] },
 ];
 
-export function calculatePitcherStats(pitcher: Pitcher, allOutings: Outing[]): Pitcher {
+export function calculatePitcherStats(
+  pitcher: Pitcher,
+  allOutings: Outing[],
+  opts?: { seasonStart?: Date },
+): Pitcher {
   // Prefer the real FK match; fall back to name matching only for outings
   // that don't have a resolved pitcherId (pre-Phase-2 rows, or an
   // ambiguous same-name lookup the DB trigger declined to guess at).
   const pitcherOutings = allOutings.filter(o =>
     o.pitcherId ? o.pitcherId === pitcher.id : o.pitcherName === pitcher.name
   );
+
+  // Season-scoped subset for aggregate stats (strike %, max velo fallback).
+  // History fields — outings list, last outing, notes, rest status — always
+  // use the full history so returning players keep their record visible.
+  const statOutings = opts?.seasonStart
+    ? pitcherOutings.filter(o => new Date(o.date) >= opts.seasonStart!)
+    : pitcherOutings;
   
   if (pitcherOutings.length === 0) {
     return {
@@ -54,25 +65,25 @@ export function calculatePitcherStats(pitcher: Pitcher, allOutings: Outing[]): P
   });
   const previousPulse = previousOutings.reduce((sum, o) => sum + o.pitchCount, 0);
 
-  // Strike percentage now spans every outing where strikes were tracked,
-  // not just the last 7 days. Coaches kept asking for the season-long
-  // number on the player card and in the share/PDF surfaces that pull
-  // from this same field.
-  const allWithStrikes = pitcherOutings.filter(o => o.strikes !== null);
+  // Strike percentage spans every outing this season where strikes were
+  // tracked — not just the last 7 days. Coaches kept asking for the
+  // season-long number on the player card and in the share/PDF surfaces
+  // that pull from this same field.
+  const allWithStrikes = statOutings.filter(o => o.strikes !== null);
   const allPitchesWithStrikes = allWithStrikes.reduce((sum, o) => sum + o.pitchCount, 0);
   const allStrikes = allWithStrikes.reduce((sum, o) => sum + (o.strikes ?? 0), 0);
   const strikePercentage = allPitchesWithStrikes > 0 ? (allStrikes / allPitchesWithStrikes) * 100 : 0;
 
   // Previous = season-up-to-7-days-ago, so the trend arrow tells coaches
-  // whether the last week's outings nudged the all-time number up or down.
-  const beforeRecentWithStrikes = pitcherOutings.filter(o => o.strikes !== null && new Date(o.date) < sevenDaysAgo);
+  // whether the last week's outings nudged the season number up or down.
+  const beforeRecentWithStrikes = statOutings.filter(o => o.strikes !== null && new Date(o.date) < sevenDaysAgo);
   const beforeRecentPitches = beforeRecentWithStrikes.reduce((sum, o) => sum + o.pitchCount, 0);
   const beforeRecentStrikes = beforeRecentWithStrikes.reduce((sum, o) => sum + (o.strikes ?? 0), 0);
   const previousStrikePercentage = beforeRecentPitches > 0 ? (beforeRecentStrikes / beforeRecentPitches) * 100 : 0;
 
   // Get max velo from 7-day window (fall back to all-time if no recent data)
   const recentMaxVelo = recentOutings.length > 0 ? Math.max(...recentOutings.map(o => o.maxVelo || 0)) : 0;
-  const maxVelo = recentMaxVelo > 0 ? recentMaxVelo : Math.max(...pitcherOutings.map(o => o.maxVelo || 0));
+  const maxVelo = recentMaxVelo > 0 ? recentMaxVelo : Math.max(...statOutings.map(o => o.maxVelo || 0), 0);
 
   // Previous 7-day max velo
   const previousMaxVelo = previousOutings.length > 0 ? Math.max(...previousOutings.map(o => o.maxVelo || 0)) : 0;

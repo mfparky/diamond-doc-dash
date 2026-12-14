@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useRef } from 'react';
 import { Pitcher, Outing } from '@/types/pitcher';
 import { calculatePitcherStats } from '@/lib/pitcher-data';
+import { currentSeasonRange } from '@/lib/season';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 import { LeftRail } from '@/components/LeftRail';
@@ -223,7 +224,9 @@ const Index = () => {
     return map;
   }, [rosterPitchers]);
 
-  // Calculate updated pitcher stats based on all outings, sorted alphabetically
+  // Calculate updated pitcher stats based on all outings, sorted alphabetically.
+  // Aggregate stats are season-scoped (Dec 1 – Nov 30); outing history is not.
+  const seasonStart = useMemo(() => currentSeasonRange().start, []);
   const pitchers = useMemo(() => {
     // Create pitcher objects from database roster
     const basePitchers: Pitcher[] = rosterPitchers.map((p) => ({
@@ -240,9 +243,9 @@ const Index = () => {
     }));
     
     return basePitchers
-      .map((pitcher) => calculatePitcherStats(pitcher, outings))
+      .map((pitcher) => calculatePitcherStats(pitcher, outings, { seasonStart }))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [rosterPitchers, outings]);
+  }, [rosterPitchers, outings, seasonStart]);
 
   const handleAddOuting = async (outingData: Omit<Outing, 'id' | 'timestamp'>, pitchLocations?: Array<{pitchNumber: number; pitchType: number; xLocation: number; yLocation: number; isStrike: boolean}>): Promise<Outing | null> => {
     const selectedPitcher = rosterPitchers.find(p => p.name === outingData.pitcherName);

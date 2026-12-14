@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Pitcher, Outing, getDaysRestNeeded } from '@/types/pitcher';
+import { currentSeasonRange } from '@/lib/season';
 import { StatusBadge } from './StatusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -336,8 +337,14 @@ export function PitcherDetail({ pitcher, onBack, onUpdateOuting, onDeleteOuting,
 
       {showEnhancedView && (() => {
         const badgeResults = evaluateBadges(filterByWindow(pitcher.outings, 'date'), filterByWindow(allPitchLocations, 'createdAt'), pitchTypes);
+        const { start: seasonStartDate, end: seasonEndDate } = currentSeasonRange();
+        const seasonStartTs = seasonStartDate.getTime();
+        const seasonEndTs = seasonEndDate.getTime();
         const seasonOutings = pitcher.outings
-          .filter((o) => new Date(o.date).getFullYear() === new Date().getFullYear())
+          .filter((o) => {
+            const t = new Date(o.date).getTime();
+            return t >= seasonStartTs && t <= seasonEndTs;
+          })
           .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
         return (

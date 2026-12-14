@@ -87,7 +87,7 @@ export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
       .select('id, user_id, role')
       .eq('team_id', tid);
     const rows = ((data || []) as Member[]).sort(
-      (a, b) => ROLE_PRIORITY(b.role) - ROLE_PRIORITY(a.role),
+      (a, b) => ROLE_PRIORITY[b.role] - ROLE_PRIORITY[a.role],
     );
     // Look up emails from user_approvals
     if (rows.length) {
