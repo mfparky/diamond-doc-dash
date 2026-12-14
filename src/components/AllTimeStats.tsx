@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
+import { format } from 'date-fns';
 import { Outing, Pitcher } from '@/types/pitcher';
+import { currentSeasonRange, seasonLabel } from '@/lib/season';
 import { PitcherCard } from './PitcherCard';
 import { Button } from '@/components/ui/button';
 import { LayoutGrid, Table as TableIcon, ChevronDown, ChevronUp } from 'lucide-react';
@@ -52,14 +54,17 @@ export function AllTimeStats({ outings, pitchers = [], pitcherMaxPitches = {}, o
     sortKey === col
       ? (sortDir === 'desc' ? <ChevronDown className="inline w-3 h-3 ml-0.5" /> : <ChevronUp className="inline w-3 h-3 ml-0.5" />)
       : <ChevronDown className="inline w-3 h-3 ml-0.5 opacity-25" />;
-  const currentYear = new Date().getFullYear();
-  // Filter outings to current season
+  const { start: seasonStartDate, end: seasonEndDate } = useMemo(() => currentSeasonRange(), []);
+  const label = seasonLabel();
+  // Filter outings to the current season (Dec 1 – Nov 30)
   const seasonOutings = useMemo(() => {
+    const start = seasonStartDate.getTime();
+    const end = seasonEndDate.getTime();
     return outings.filter(outing => {
-      const date = new Date(outing.date);
-      return date.getFullYear() === currentYear;
+      const t = new Date(outing.date).getTime();
+      return t >= start && t <= end;
     });
-  }, [outings, currentYear]);
+  }, [outings, seasonStartDate, seasonEndDate]);
 
   // Aggregate stats by pitcher
   const pitcherStats = useMemo(() => {
@@ -144,10 +149,10 @@ export function AllTimeStats({ outings, pitchers = [], pitcherMaxPitches = {}, o
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-foreground mb-1">
-            {currentYear} Season Stats
+            {label} Season Stats
           </h2>
           <p className="text-muted-foreground">
-            January 1 - December 31, {currentYear} • {pitcherStats.length} pitchers • {teamTotals.totalOutings} total outings
+            {format(seasonStartDate, "MMMM d, yyyy")} - {format(seasonEndDate, "MMMM d, yyyy")} • {pitcherStats.length} pitchers • {teamTotals.totalOutings} total outings
           </p>
         </div>
         <div className="flex items-center bg-secondary rounded-lg p-1 w-fit">
@@ -224,7 +229,7 @@ export function AllTimeStats({ outings, pitchers = [], pitcherMaxPitches = {}, o
               {pitcherStats.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
-                    No outings recorded for the {currentYear} season yet.
+                    No outings recorded for the {label} season yet.
                   </TableCell>
                 </TableRow>
               ) : (
