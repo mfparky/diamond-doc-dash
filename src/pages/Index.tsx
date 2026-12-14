@@ -119,8 +119,8 @@ const Index = () => {
     },
     {
       id: 'scorekeepers',
-      label: 'Manage scorekeepers',
-      description: 'Grant pitch-counter-only access',
+      label: 'Team members',
+      description: 'Admins, coaches, scorekeepers & join code',
       icon: <Users className="w-5 h-5" />,
       onSelect: () => setShowScorekeepers(true),
       group: 'Team',

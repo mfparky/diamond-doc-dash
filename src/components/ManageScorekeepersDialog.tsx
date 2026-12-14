@@ -6,7 +6,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Trash2, Copy } from 'lucide-react';
+import type { TeamRole } from '@/lib/team-membership';
 
 interface Props {
   open: boolean;
@@ -16,30 +24,50 @@ interface Props {
 interface Member {
   id: string;
   user_id: string;
-  role: string;
+  role: TeamRole;
   email?: string | null;
 }
+
+const ROLE_LABELS: Record<TeamRole, string> = {
+  owner: 'Owner',
+  admin: 'Admin',
+  member: 'Member',
+  scorekeeper: 'Scorekeeper',
+};
+
+const ADDABLE_ROLES: TeamRole[] = ['scorekeeper', 'member', 'admin'];
 
 export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [teamId, setTeamId] = useState<string | null>(null);
+  const [callerRole, setCallerRole] = useState<TeamRole | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [email, setEmail] = useState('');
+  const [addRole, setAddRole] = useState<TeamRole>('scorekeeper');
   const [busy, setBusy] = useState(false);
   const [joinCode, setJoinCode] = useState<string | null>(null);
+  const [denied, setDenied] = useState(false);
+
+  const isOwner = callerRole === 'owner';
 
   useEffect(() => {
     if (!open || !user) return;
     (async () => {
       const { data: tm } = await supabase
         .from('team_members')
-        .select('team_id')
+        .select('team_id, role')
         .eq('user_id', user.id)
-        .eq('role', 'owner')
+        .in('role', ['owner', 'admin'])
         .limit(1)
         .maybeSingle();
-      if (!tm) return;
+      if (!tm) {
+        setDenied(true);
+        return;
+      }
+      setDenied(false);
+      const role = tm.role as TeamRole;
+      setCallerRole(role);
       setTeamId(tm.team_id);
       await loadMembers(tm.team_id);
       const { data: code } = await supabase.rpc('get_own_team_join_code', { p_team_id: tm.team_id });
@@ -57,9 +85,10 @@ export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
     const { data } = await supabase
       .from('team_members')
       .select('id, user_id, role')
-      .eq('team_id', tid)
-      .in('role', ['scorekeeper', 'member']);
-    const rows = (data || []) as Member[];
+      .eq('team_id', tid);
+    const rows = ((data || []) as Member[]).sort(
+      (a, b) => ROLE_PRIORITY(b.role) - ROLE_PRIORITY(a.role),
+    );
     // Look up emails from user_approvals
     if (rows.length) {
       const ids = rows.map(r => r.user_id);
@@ -70,30 +99,17 @@ export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
     setMembers(rows);
   }
 
-  async function addScorekeeper() {
+  async function addMember() {
     if (!teamId || !email.trim()) return;
     setBusy(true);
     try {
-      const { data: ap } = await supabase
-        .from('user_approvals')
-        .select('user_id, status')
-        .eq('email', email.trim().toLowerCase())
-        .maybeSingle();
-      if (!ap) {
-        toast({ title: 'User not found', description: 'They need to sign up first.', variant: 'destructive' });
-        return;
-      }
-      if (ap.status !== 'approved') {
-        toast({ title: 'User not approved yet', description: 'Approve their signup first.', variant: 'destructive' });
-        return;
-      }
-      const { error } = await supabase.from('team_members').insert({
-        team_id: teamId,
-        user_id: ap.user_id,
-        role: 'scorekeeper',
+      const { error } = await supabase.rpc('add_team_member', {
+        p_team_id: teamId,
+        p_email: email.trim(),
+        p_role: addRole,
       });
       if (error) throw error;
-      toast({ title: 'Scorekeeper added' });
+      toast({ title: `${ROLE_LABELS[addRole]} added` });
       setEmail('');
       await loadMembers(teamId);
     } catch (e: any) {
@@ -101,6 +117,19 @@ export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function changeRole(member: Member, role: TeamRole) {
+    if (role === member.role || !teamId) return;
+    const { error } = await supabase.rpc('set_team_member_role', {
+      p_member_row_id: member.id,
+      p_new_role: role,
+    });
+    if (error) {
+      toast({ title: 'Could not change role', description: error.message, variant: 'destructive' });
+      return;
+    }
+    await loadMembers(teamId);
   }
 
   async function remove(id: string) {
@@ -112,16 +141,37 @@ export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
     if (teamId) await loadMembers(teamId);
   }
 
+  /** Roles this caller may assign to this target row. */
+  function allowedRoles(target: Member): TeamRole[] {
+    if (target.role === 'owner') return ['owner'];
+    if (isOwner) return ['admin', 'member', 'scorekeeper'];
+    // Non-owner admins: member/scorekeeper targets only, no admin grants
+    if (target.role === 'admin') return ['admin'];
+    return ['member', 'scorekeeper'];
+  }
+
+  function canRemove(target: Member): boolean {
+    if (target.role === 'owner') return false;
+    if (isOwner) return true;
+    return target.role === 'member' || target.role === 'scorekeeper';
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Manage team members</DialogTitle>
+          <DialogTitle>Team members</DialogTitle>
           <DialogDescription>
-            Scorekeepers can only access the live pitch counter. Members who joined with your team's code have full coach access — review the list below and remove anyone who shouldn't be there.
+            Admins can manage the whole team — roster, outings, members — but can't touch ownership.
+            Scorekeepers only get the live pitch counter. Members who joined with your team's code have full coach access.
           </DialogDescription>
         </DialogHeader>
 
+        {denied ? (
+          <p className="text-sm text-muted-foreground">
+            Only team owners and admins can manage members.
+          </p>
+        ) : (
         <div className="space-y-4">
           {joinCode && (
             <div className="space-y-2">
@@ -139,16 +189,26 @@ export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="sk-email">Add by email</Label>
+            <Label htmlFor="member-email">Add by email</Label>
             <div className="flex gap-2">
               <Input
-                id="sk-email"
+                id="member-email"
                 type="email"
-                placeholder="scorekeeper@example.com"
+                placeholder="coach@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <Button onClick={addScorekeeper} disabled={busy || !email.trim()}>Add</Button>
+              <Select value={addRole} onValueChange={(v) => setAddRole(v as TeamRole)}>
+                <SelectTrigger className="w-[130px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ADDABLE_ROLES.filter(r => r !== 'admin' || isOwner).map(r => (
+                    <SelectItem key={r} value={r}>{ROLE_LABELS[r]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button onClick={addMember} disabled={busy || !email.trim()}>Add</Button>
             </div>
             <p className="text-xs text-muted-foreground">
               The user must sign up and be approved first.
@@ -156,27 +216,56 @@ export function ManageScorekeepersDialog({ open, onOpenChange }: Props) {
           </div>
 
           <div className="space-y-2">
-            <Label>Team members ({members.length})</Label>
+            <Label>Members ({members.length})</Label>
             {members.length === 0 ? (
               <p className="text-sm text-muted-foreground">None yet.</p>
             ) : (
               <ul className="space-y-1">
-                {members.map(m => (
-                  <li key={m.id} className="flex items-center justify-between rounded border border-border bg-card px-3 py-2">
-                    <span className="text-sm">
-                      {m.email ?? m.user_id}
-                      <span className="ml-2 text-xs text-muted-foreground capitalize">{m.role}</span>
-                    </span>
-                    <Button variant="ghost" size="icon" onClick={() => remove(m.id)} aria-label="Remove">
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </li>
-                ))}
+                {members.map(m => {
+                  const roles = allowedRoles(m);
+                  const removable = canRemove(m);
+                  return (
+                    <li key={m.id} className="flex items-center justify-between gap-2 rounded border border-border bg-card px-3 py-2">
+                      <span className="text-sm truncate">
+                        {m.email ?? m.user_id}
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {roles.length === 1 ? (
+                          <span className="text-xs text-muted-foreground px-2">
+                            {ROLE_LABELS[m.role]}
+                          </span>
+                        ) : (
+                          <Select
+                            value={m.role}
+                            onValueChange={(v) => changeRole(m, v as TeamRole)}
+                          >
+                            <SelectTrigger className="h-8 w-[130px] text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {roles.map(r => (
+                                <SelectItem key={r} value={r}>{ROLE_LABELS[r]}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                        {removable && (
+                          <Button variant="ghost" size="icon" onClick={() => remove(m.id)} aria-label="Remove">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );
 }
+
+const ROLE_PRIORITY: Record<TeamRole, number> = { owner: 4, admin: 3, member: 2, scorekeeper: 1 };

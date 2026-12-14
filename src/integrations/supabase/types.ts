@@ -769,6 +769,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_team_member: {
+        Args: { p_email: string; p_role?: string; p_team_id: string }
+        Returns: string
+      }
       create_team: { Args: { p_team_name: string }; Returns: string }
       get_my_team_memberships: {
         Args: Record<PropertyKey, never>
@@ -1180,6 +1184,10 @@ export type Database = {
           tryout_focus: string
         }[]
       }
+      is_team_admin: {
+        Args: { _team_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_team_member: {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
@@ -1220,6 +1228,10 @@ export type Database = {
       }
       remove_team_member: {
         Args: { p_member_row_id: string }
+        Returns: undefined
+      }
+      set_team_member_role: {
+        Args: { p_member_row_id: string; p_new_role: string }
         Returns: undefined
       }
       unmark_workout_complete: {
