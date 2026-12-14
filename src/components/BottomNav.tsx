@@ -64,18 +64,16 @@ export function BottomNav({
           <span className="text-xs font-medium">Team</span>
         </button>
 
-        {/* Log Outing — center FAB */}
+        {/* Log Outing */}
         <button
           type="button"
           onClick={onAddOuting}
           aria-label="Log outing"
-          className="flex flex-col items-center justify-center gap-1 py-2 px-2 min-w-[60px] active:scale-95"
+          className={slotClasses(false)}
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
-          <div className="flex items-center justify-center w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg -mt-5 active:bg-primary/90 transition-colors">
-            <Plus className="w-7 h-7" />
-          </div>
-          <span className="text-xs font-medium text-muted-foreground">Log</span>
+          <Plus className="w-6 h-6" />
+          <span className="text-xs font-medium">Log</span>
         </button>
 
         {/* More */}

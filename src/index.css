@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,95 +6,95 @@
 
 @layer base {
   :root {
-    /* Baseball-inspired deep green & charcoal palette */
-    --background: 200 15% 8%;
-    --foreground: 60 9% 95%;
+    /* Scorebook dark — night game, chalk on ink */
+    --background: 218 26% 8%;
+    --foreground: 46 37% 89%;
 
-    --card: 200 12% 12%;
-    --card-foreground: 60 9% 95%;
+    --card: 217 22% 12%;
+    --card-foreground: 46 37% 89%;
 
-    --popover: 200 12% 12%;
-    --popover-foreground: 60 9% 95%;
+    --popover: 217 22% 12%;
+    --popover-foreground: 46 37% 89%;
 
-    /* Deep field green */
-    --primary: 142 50% 35%;
-    --primary-foreground: 60 9% 98%;
+    /* Pencil red — the single accent */
+    --primary: 5 73% 55%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 200 10% 18%;
-    --secondary-foreground: 60 9% 90%;
+    --secondary: 215 22% 15%;
+    --secondary-foreground: 215 10% 75%;
 
-    --muted: 200 10% 16%;
-    --muted-foreground: 200 10% 55%;
+    --muted: 215 22% 15%;
+    --muted-foreground: 214 9% 60%;
 
-    /* Warm gold accent */
-    --accent: 38 92% 50%;
-    --accent-foreground: 200 15% 8%;
+    --accent: 5 73% 55%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 60 9% 98%;
-    --success: 142 71% 38%;
+    --destructive: 5 73% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 95 45% 45%;
     --success-foreground: 0 0% 100%;
 
-    --border: 200 10% 20%;
-    --input: 200 10% 18%;
-    --ring: 142 50% 40%;
+    --border: 216 19% 20%;
+    --input: 216 19% 20%;
+    --ring: 5 73% 55%;
 
-    --radius: 0.75rem;
+    --radius: 0.125rem;
 
     /* Status colors - arm care indicators */
-    --status-active: 142 70% 45%;
-    --status-warning: 25 95% 53%;
-    --status-caution: 48 96% 53%;
-    --status-danger: 0 72% 55%;
-    --status-neutral: 200 10% 45%;
+    --status-active: 95 45% 45%;
+    --status-warning: 38 89% 50%;
+    --status-caution: 38 89% 50%;
+    --status-danger: 5 73% 55%;
+    --status-neutral: 214 9% 55%;
 
     /* Chart colors */
-    --chart-1: 142 50% 40%;
-    --chart-2: 38 92% 50%;
-    --chart-3: 200 70% 50%;
-    --chart-4: 280 65% 55%;
-    --chart-5: 340 75% 55%;
+    --chart-1: 5 73% 55%;
+    --chart-2: 95 45% 45%;
+    --chart-3: 215 60% 55%;
+    --chart-4: 35 80% 55%;
+    --chart-5: 280 50% 55%;
 
-    --sidebar-background: 200 12% 10%;
-    --sidebar-foreground: 60 9% 90%;
-    --sidebar-primary: 142 50% 35%;
-    --sidebar-primary-foreground: 60 9% 98%;
-    --sidebar-accent: 200 10% 18%;
-    --sidebar-accent-foreground: 60 9% 90%;
-    --sidebar-border: 200 10% 18%;
-    --sidebar-ring: 142 50% 40%;
+    --sidebar-background: 217 22% 12%;
+    --sidebar-foreground: 215 10% 75%;
+    --sidebar-primary: 5 73% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 215 22% 15%;
+    --sidebar-accent-foreground: 215 10% 75%;
+    --sidebar-border: 216 19% 20%;
+    --sidebar-ring: 5 73% 55%;
   }
 
   .light {
-    --background: 60 9% 98%;
-    --foreground: 200 15% 10%;
+    /* Scorebook light — paper scorecard stock */
+    --background: 46 40% 92%;
+    --foreground: 222 15% 13%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 200 15% 10%;
+    --card: 48 56% 96%;
+    --card-foreground: 222 15% 13%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 200 15% 10%;
+    --popover: 48 56% 96%;
+    --popover-foreground: 222 15% 13%;
 
-    --primary: 142 50% 35%;
-    --primary-foreground: 60 9% 98%;
+    --primary: 4 74% 44%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 200 10% 94%;
-    --secondary-foreground: 200 15% 15%;
+    --secondary: 47 34% 87%;
+    --secondary-foreground: 219 9% 25%;
 
-    --muted: 200 10% 94%;
-    --muted-foreground: 200 10% 40%;
+    --muted: 47 34% 90%;
+    --muted-foreground: 219 6% 45%;
 
-    --accent: 38 92% 50%;
-    --accent-foreground: 200 15% 8%;
+    --accent: 4 74% 44%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 60 9% 98%;
-    --success: 142 65% 45%;
+    --destructive: 4 74% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 122 50% 32%;
     --success-foreground: 0 0% 100%;
 
-    --border: 200 10% 88%;
-    --input: 200 10% 88%;
-    --ring: 142 50% 40%;
+    --border: 46 25% 78%;
+    --input: 46 25% 78%;
+    --ring: 4 74% 44%;
   }
 }
 
@@ -118,7 +118,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Barlow Condensed', sans-serif;
   }
 }
 
@@ -192,6 +192,11 @@
       opacity: 1;
       transform: translateY(0);
     }
+  }
+
+  /* Tabular numerals for stats and scores — keeps columns aligned like a scoresheet */
+  .tnum {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Touch feedback for interactive cards */

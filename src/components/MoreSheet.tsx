@@ -1,4 +1,5 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -32,7 +33,7 @@ export function MoreSheet({
   onOpenChange,
   items,
   title = 'More tools',
-  description = 'Less-used actions live here so the dugout flow stays short.',
+  description = 'Game-day tools first. Everything else is a tap away.',
 }: MoreSheetProps) {
   const handleSelect = (item: MoreSheetItem) => {
     if (item.disabled) return;
@@ -53,6 +54,22 @@ export function MoreSheet({
     bucket.items.push(item);
   }
 
+  // The first group is the dugout shelf — always open. Later sections start
+  // collapsed so the sheet reads as a short menu, not a wall of options.
+  const [expanded, setExpanded] = useState<Set<string>>(
+    () => new Set(groups[0]?.name ? [groups[0].name] : []),
+  );
+
+  const toggleGroup = (name: string | null) => {
+    if (name === null) return;
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
+
   const renderItem = (item: MoreSheetItem) => (
     <li key={item.id}>
       <button
@@ -60,14 +77,14 @@ export function MoreSheet({
         onClick={() => handleSelect(item)}
         disabled={item.disabled}
         className={cn(
-          'flex w-full items-center gap-4 py-4 text-left transition-colors',
+          'flex w-full items-center gap-4 py-3.5 text-left transition-colors',
           'min-h-[56px] active:bg-secondary/60',
           item.disabled
             ? 'opacity-50 cursor-not-allowed'
             : 'hover:bg-secondary/40',
         )}
       >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground">
           {item.icon}
         </span>
         <span className="flex-1">
@@ -89,24 +106,46 @@ export function MoreSheet({
         className="rounded-t-2xl max-h-[85vh] overflow-y-auto sm:max-w-md sm:mx-auto"
       >
         <SheetHeader className="text-left">
-          <SheetTitle className="font-display text-xl">{title}</SheetTitle>
+          <SheetTitle className="font-display text-2xl font-semibold">{title}</SheetTitle>
           {description && (
             <SheetDescription>{description}</SheetDescription>
           )}
         </SheetHeader>
         <div className="mt-2">
-          {groups.map((section, idx) => (
-            <div key={section.name ?? '__ungrouped'}>
-              {section.name && (
-                <h3 className="pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {section.name}
-                </h3>
-              )}
-              <ul className={cn('divide-y divide-border', idx === 0 && !section.name && 'mt-2')}>
-                {section.items.map(renderItem)}
-              </ul>
-            </div>
-          ))}
+          {groups.map((section) => {
+            const isOpen =
+              section.name === null || (section.name !== null && expanded.has(section.name));
+            return (
+              <div key={section.name ?? '__ungrouped'}>
+                {section.name && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(section.name)}
+                    className="flex w-full items-baseline justify-between border-b border-border py-3 text-left"
+                    aria-expanded={isOpen}
+                  >
+                    <span className="font-display text-lg font-semibold text-foreground">
+                      {section.name}
+                    </span>
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground tnum">
+                      {section.items.length}
+                      <ChevronDown
+                        className={cn(
+                          'h-4 w-4 transition-transform',
+                          !isOpen && '-rotate-90',
+                        )}
+                      />
+                    </span>
+                  </button>
+                )}
+                {isOpen && (
+                  <ul className="divide-y divide-border">
+                    {section.items.map(renderItem)}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </div>
       </SheetContent>
     </Sheet>

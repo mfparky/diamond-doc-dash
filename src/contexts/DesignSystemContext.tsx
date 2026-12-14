@@ -59,12 +59,11 @@ export interface DesignSystemTheme {
 
 // ─── Design System Definition ────────────────────────────────────────────────
 //
-// One brand identity for the whole product: "Athlete" (Nike/UA-inspired —
-// near-black/white surfaces, electric volt-green accent, high-contrast,
-// sunlight-readable — a good match for a coach reading this off a phone in
-// a bright dugout). Previously this held 9 selectable themes (Linear, Apple,
-// Stripe, Coinbase, Kraken, Spotify, Supabase, plus a "default" green/gold
-// look); simplified down to just this one, with light/dark variants.
+// One brand identity for the whole product: "Scorebook" — the app is a
+// baseball scoresheet. Light mode is paper scorecard stock; dark mode is a
+// night game, chalk on ink. A single pencil-red accent marks actions and live
+// data; everything else is ruled hairlines and tabular numbers. Legible in
+// stadium sunlight and at arm's length on a phone in the dugout.
 //
 // Status colors (statusGreen/Yellow/Red — Ready/Caution/Rest) are NOT
 // customized per team, even once team accent-color branding is layered on
@@ -73,22 +72,23 @@ export interface DesignSystemTheme {
 
 const ATHLETE_THEME: DesignSystemTheme = {
   id: 'athlete',
-  name: 'Athlete',
-  radius: '0.1875rem',
-  font: "system-ui, 'Helvetica Neue', Arial, sans-serif",
+  name: 'Scorebook',
+  radius: '0.125rem',
+  font: "Inter, system-ui, -apple-system, sans-serif",
+  displayFont: "'Barlow Condensed', sans-serif",
   dark: {
-    bg: '#0a0a0a', surface: '#111111', surfaceElevated: '#1a1a1a',
-    textPrimary: '#ffffff', textSecondary: '#a3a3a3', textMuted: '#666666',
-    accent: '#c6f135', accentBg: '#c6f135', accentText: '#000000',
-    statusGreen: '#76b900', statusYellow: '#f5a623', statusRed: '#e52020',
-    borderSolid: '#2a2a2a', isDark: true,
+    bg: '#10141B', surface: '#171C24', surfaceElevated: '#1F2630',
+    textPrimary: '#EDE8D8', textSecondary: '#9BA3AE', textMuted: '#6B7480',
+    accent: '#E0483A', accentBg: '#E0483A', accentText: '#FFFFFF',
+    statusGreen: '#58A447', statusYellow: '#F0A818', statusRed: '#E0483A',
+    borderSolid: '#2A323E', isDark: true,
   },
   light: {
-    bg: '#ffffff', surface: '#f5f5f5', surfaceElevated: '#ebebeb',
-    textPrimary: '#000000', textSecondary: '#3d3d3d', textMuted: '#707070',
-    accent: '#76b900', accentBg: '#76b900', accentText: '#000000',
-    statusGreen: '#4a7a00', statusYellow: '#c47f00', statusRed: '#cc1a1a',
-    borderSolid: '#d0d0d0', isDark: false,
+    bg: '#F2EEE1', surface: '#FBF9F1', surfaceElevated: '#E9E4D2',
+    textPrimary: '#1C1F26', textSecondary: '#4A4F58', textMuted: '#8A8F98',
+    accent: '#C1271D', accentBg: '#C1271D', accentText: '#FFFFFF',
+    statusGreen: '#2E7D32', statusYellow: '#A86E00', statusRed: '#B42318',
+    borderSolid: '#D8D2BE', isDark: false,
   },
 };
 
