@@ -72,10 +72,18 @@ export function CombinedDashboard({ outings, pitcherPitchTypes, parentMode = fal
   const [filterPitchType, setFilterPitchType] = useState<number | null>(null);
   const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
   
-  // Default season range: Jan 1 to Dec 31 of current year
-  const currentYear = new Date().getFullYear();
-  const [seasonStart, setSeasonStart] = useState<Date>(new Date(currentYear, 0, 1));
-  const [seasonEnd, setSeasonEnd] = useState<Date>(new Date());
+  // Default season range: Dec 1 → Nov 30. The season that contains today
+  // starts the previous December once we're past November.
+  const [seasonStart, setSeasonStart] = useState<Date>(() => {
+    const now = new Date();
+    const startYear = now.getMonth() >= 11 ? now.getFullYear() : now.getFullYear() - 1;
+    return new Date(startYear, 11, 1);
+  });
+  const [seasonEnd, setSeasonEnd] = useState<Date>(() => {
+    const now = new Date();
+    const startYear = now.getMonth() >= 11 ? now.getFullYear() : now.getFullYear() - 1;
+    return new Date(startYear + 1, 10, 30);
+  });
   const [totalWorkoutsCompleted, setTotalWorkoutsCompleted] = useState(0);
   const [teamPitchers, setTeamPitchers] = useState<PitcherRecord[]>([]);
   const [leaderboardDates, setLeaderboardDates] = useState<{ from?: Date; to?: Date }>({});
