@@ -10,7 +10,6 @@ import { PitcherDetail } from '@/components/PitcherDetail';
 import { OutingForm } from '@/components/OutingForm';
 import { AllTimeStats } from '@/components/AllTimeStats';
 import { RosterManagementDialog } from '@/components/RosterManagementDialog';
-import { PaperFormScanner } from '@/components/PaperFormScanner';
 import { ManageScorekeepersDialog } from '@/components/ManageScorekeepersDialog';
 import { CreateOrJoinTeamDialog } from '@/components/CreateOrJoinTeamDialog';
 import { PendingApprovalsDialog } from '@/components/PendingApprovalsDialog';
@@ -23,7 +22,7 @@ import { SettingsDialog } from '@/components/SettingsDialog';
 import { useDashboardSettings } from '@/hooks/use-dashboard-settings';
 import { useIsRankingsAdmin } from '@/hooks/use-rankings-admin';
 import { useIsPlatformAdmin } from '@/hooks/use-platform-admin';
-import { Settings, Camera, Printer, ClipboardList, MoreHorizontal, ShieldCheck, ScanLine, Gamepad2, ListChecks, Users, UserCheck, FileSpreadsheet, SlidersHorizontal, Trophy, ListOrdered, FileText, CalendarClock } from 'lucide-react';
+import { Settings, Printer, ClipboardList, MoreHorizontal, ShieldCheck, Gamepad2, ListChecks, Users, UserCheck, FileSpreadsheet, SlidersHorizontal, Trophy, ListOrdered, FileText, CalendarClock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { getDaysRestNeeded } from '@/types/pitcher';
@@ -50,7 +49,6 @@ const Index = () => {
   const [selectedPitcher, setSelectedPitcher] = useState<Pitcher | null>(null);
   const [showOutingForm, setShowOutingForm] = useState(false);
   const [showRosterManagement, setShowRosterManagement] = useState(false);
-  const [showFormScanner, setShowFormScanner] = useState(false);
   const [showScorekeepers, setShowScorekeepers] = useState(false);
   const [showCreateOrJoinTeam, setShowCreateOrJoinTeam] = useState(false);
   const [showPendingApprovals, setShowPendingApprovals] = useState(false);
@@ -81,14 +79,6 @@ const Index = () => {
       description: 'Review past games & strike %',
       icon: <ListChecks className="w-5 h-5" />,
       onSelect: () => navigate('/game-log'),
-      group: 'Game day',
-    },
-    {
-      id: 'scan',
-      label: 'Scan paper form',
-      description: 'Capture a printed pitch chart',
-      icon: <Camera className="w-5 h-5" />,
-      onSelect: () => setShowFormScanner(true),
       group: 'Game day',
     },
     {
@@ -206,14 +196,6 @@ const Index = () => {
 
     // App — rare configuration.
     {
-      id: 'calibrate',
-      label: 'Calibrate strike zone',
-      description: 'Tune the scanner alignment',
-      icon: <ScanLine className="w-5 h-5" />,
-      onSelect: () => navigate('/calibrate'),
-      group: 'App',
-    },
-    {
       id: 'settings',
       label: 'Settings',
       description: 'App preferences (workouts toggle, etc.)',
@@ -282,17 +264,6 @@ const Index = () => {
       return newOuting;
     }
     return null;
-  };
-
-  const handleScanSave = async (
-    outingData: Omit<Outing, 'id' | 'timestamp'>,
-    pitcherId: string,
-    pitchLocations: Array<{ pitchNumber: number; pitchType: number; xLocation: number; yLocation: number; isStrike: boolean }>
-  ) => {
-    const newOuting = await addOuting({ ...outingData, pitcherId: outingData.pitcherId ?? pitcherId });
-    if (newOuting && pitchLocations.length > 0) {
-      await addPitchLocations(newOuting.id, pitcherId, pitchLocations);
-    }
   };
 
   const handlePitcherClick = (pitcher: Pitcher) => {
@@ -495,14 +466,6 @@ const Index = () => {
         onReactivatePitcher={reactivatePitcher}
         onStartNewSeason={startNewSeason}
         fetchArchivedPitchers={fetchArchivedPitchers}
-      />
-
-      {/* Paper Form Scanner */}
-      <PaperFormScanner
-        open={showFormScanner}
-        onClose={() => setShowFormScanner(false)}
-        pitchers={pitchers}
-        onSave={handleScanSave}
       />
 
       {/* Tools sheet — replaces the old icon row */}

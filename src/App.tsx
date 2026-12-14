@@ -30,7 +30,6 @@ const PlayerDashboard = lazyWithReload(() => import("./pages/PlayerDashboard"));
 const TeamDashboard = lazyWithReload(() => import("./pages/TeamDashboard"));
 const CoachDashboard = lazyWithReload(() => import("./pages/CoachDashboard"));
 const TeamWallPage = lazyWithReload(() => import("./pages/TeamWallPage"));
-const CalibratePage = lazyWithReload(() => import("./pages/CalibratePage"));
 const PrintFormPage = lazyWithReload(() => import("./pages/PrintFormPage"));
 const PrintLiveAbsPage = lazyWithReload(() => import("./pages/PrintLiveAbsPage"));
 const DesignSystemPage = lazyWithReload(() => import("./pages/DesignSystemPage"));
@@ -141,7 +140,6 @@ function AppRoutes() {
           {/* Protected routes require authentication */}
           <Route path="/" element={gate(<Index />)} />
 
-          <Route path="/calibrate" element={gate(<CalibratePage />)} />
           <Route path="/print-form" element={gate(<PrintFormPage />)} />
           <Route path="/print-live-abs" element={gate(<PrintLiveAbsPage />)} />
           <Route path="/accountability" element={gate(<WorkoutAccountabilityPage />)} />
