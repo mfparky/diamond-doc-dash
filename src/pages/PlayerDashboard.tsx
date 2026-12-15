@@ -34,6 +34,7 @@ import { buildMetricsOverview } from '@/lib/report-card-metrics';
 import hawksLogo from '@/assets/hawks-logo.png';
 import { useDesignSystem } from '@/contexts/DesignSystemContext';
 import { LiveAbsSummary } from '@/components/LiveAbsSummary';
+import { currentSeasonRange, seasonLabel } from '@/lib/season';
 import { LiveAbsDashboard } from '@/components/LiveAbsDashboard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { WorkoutGallery } from '@/components/WorkoutGallery';
@@ -570,10 +571,15 @@ export default function PlayerDashboard() {
 
         {/* Season Stats - Games Only (prominent, parent-facing) */}
         {(() => {
-          const currentYear = new Date().getFullYear();
-          const seasonGameOutings = outings.filter(
-            (o) => o.eventType === 'Game' && new Date(o.date).getFullYear() === currentYear
-          );
+          const { start: seasonStart, end: seasonEnd } = currentSeasonRange();
+          const startTs = seasonStart.getTime();
+          const endTs = seasonEnd.getTime();
+          const inSeason = (dateStr: string) => {
+            const t = new Date(dateStr).getTime();
+            return t >= startTs && t <= endTs;
+          };
+          const seasonOutings = outings.filter((o) => inSeason(o.date));
+          const seasonGameOutings = seasonOutings.filter((o) => o.eventType === 'Game');
           if (seasonGameOutings.length === 0) return null;
 
           const totalPitches = seasonGameOutings.reduce((sum, o) => sum + o.pitchCount, 0);
@@ -617,6 +623,41 @@ export default function PlayerDashboard() {
                     </Card>
                   ))}
                 </div>
+
+                {/* Practice vs game exposure — season split by outing type */}
+                {(() => {
+                  const byType = new Map<Outing['eventType'], { count: number; pitches: number }>();
+                  for (const o of seasonOutings) {
+                    const e = byType.get(o.eventType) ?? { count: 0, pitches: 0 };
+                    e.count += 1;
+                    e.pitches += o.pitchCount;
+                    byType.set(o.eventType, e);
+                  }
+                  const types: Outing['eventType'][] = ['Game', 'Bullpen', 'Live ABs', 'External'];
+                  return (
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                        Season exposure — {seasonLabel()}
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {types.map((t) => {
+                          const s = byType.get(t);
+                          return (
+                            <div
+                              key={t}
+                              className="rounded-lg border border-border/60 bg-background/60 px-2.5 py-1.5"
+                            >
+                              <p className="text-[11px] text-muted-foreground">{t}</p>
+                              <p className="text-xs font-semibold text-foreground">
+                                {s ? `${s.count} · ${s.pitches} pitches` : '—'}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <SeasonTrendsChart
                   title="Season Progression"
