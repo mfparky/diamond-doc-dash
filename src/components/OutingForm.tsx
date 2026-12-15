@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { format } from 'date-fns';
 import { CalendarIcon, Video, Send, X, Target, MessageSquare, Loader2, Minus, Plus, ChevronDown } from 'lucide-react';
 import { Outing, Pitcher } from '@/types/pitcher';
@@ -24,6 +24,7 @@ import { PitchTypeConfig, DEFAULT_PITCH_TYPES } from '@/types/pitch-location';
 import { AB_OUTCOMES, AB_OUTCOME_LABELS } from '@/types/at-bats';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { getOutingWarnings } from '@/lib/arm-intelligence';
 
 interface PlottedPitch {
   pitchNumber: number;
@@ -99,6 +100,15 @@ export function OutingForm({ pitchers, onSubmit, onCancel, defaultPitcherName }:
   const [detailsOpen, setDetailsOpen] = useState(false);
   const { fetchPitchTypes } = usePitchLocations();
   const { toast } = useToast();
+
+  const selectedPitcher = useMemo(
+    () => pitchers.find(p => p.name === formData.pitcherName),
+    [pitchers, formData.pitcherName],
+  );
+  const outingWarnings = useMemo(
+    () => getOutingWarnings(selectedPitcher, parseInt(formData.pitchCount) || 0),
+    [selectedPitcher, formData.pitchCount],
+  );
 
   // Load pitch types when pitcher is selected
   useEffect(() => {
@@ -465,6 +475,22 @@ export function OutingForm({ pitchers, onSubmit, onCancel, defaultPitcherName }:
               </div>
             </div>
           </div>}
+
+          {/* Arm-safety warnings — live as the pitch count changes */}
+          {formData.eventType !== 'Live ABs' && outingWarnings.length > 0 && (
+            <div className="space-y-1" role="status">
+              {outingWarnings.map((w, i) => (
+                <p
+                  key={i}
+                  className={`text-xs font-medium ${
+                    w.level === 'error' ? 'text-status-danger' : 'text-status-warning'
+                  }`}
+                >
+                  {w.level === 'error' ? '⛔' : '⚠️'} {w.message}
+                </p>
+              ))}
+            </div>
+          )}
 
           {/* Optional details — collapsed by default to keep the dugout flow short */}
           <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen}>

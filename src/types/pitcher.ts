@@ -35,6 +35,10 @@ export interface Pitcher {
   restStatus: RestStatus;
   notes: string;
   outings: Outing[];
+  /** Per-pitcher weekly pitch cap from the roster (drives pulse + form warnings). */
+  maxWeeklyPitches?: number;
+  /** Arm-spike / deviation signals computed from outing history. */
+  armFlags?: import('@/lib/arm-intelligence').ArmFlags;
   focus?: string;
   coachNotes?: string;
   trends?: {

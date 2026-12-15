@@ -1,4 +1,5 @@
 import { Pitcher, Outing, calculateRestStatus, parseLocalDateAtNoon } from '@/types/pitcher';
+import { calculateArmFlags } from '@/lib/arm-intelligence';
 
 export const initialPitchers: Pitcher[] = [
   { id: '1', name: 'Owen Parkinson', sevenDayPulse: 0, strikePercentage: 0, maxVelo: 0, lastOuting: '', lastPitchCount: 0, restStatus: { type: 'no-data' }, notes: '', outings: [] },
@@ -135,6 +136,7 @@ export function calculatePitcherStats(
     restStatus,
     notes,
     outings: pitcherOutings,
+    armFlags: calculateArmFlags(pitcherOutings, opts?.seasonStart),
     focus: mostRecentFocus,
     coachNotes: mostRecentCoachNotes,
     trends: {

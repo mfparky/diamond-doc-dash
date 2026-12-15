@@ -240,6 +240,7 @@ const Index = () => {
       restStatus: { type: 'no-data' as const },
       notes: '',
       outings: [],
+      maxWeeklyPitches: p.maxWeeklyPitches,
     }));
     
     return basePitchers
