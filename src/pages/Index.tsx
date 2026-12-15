@@ -10,6 +10,7 @@ import { CombinedDashboard } from '@/components/CombinedDashboard';
 import { PitcherDetail } from '@/components/PitcherDetail';
 import { OutingForm } from '@/components/OutingForm';
 import { AllTimeStats } from '@/components/AllTimeStats';
+import { WeeklyShareDialog } from '@/components/WeeklyShareDialog';
 import { RosterManagementDialog } from '@/components/RosterManagementDialog';
 import { ManageScorekeepersDialog } from '@/components/ManageScorekeepersDialog';
 import { CreateOrJoinTeamDialog } from '@/components/CreateOrJoinTeamDialog';
@@ -359,6 +360,7 @@ const Index = () => {
                     <MoreHorizontal className="w-5 h-5" />
                     <span className="hidden sm:inline text-sm font-medium">More</span>
                   </Button>
+                  <WeeklyShareDialog pitchers={pitchers} outings={outings} />
                 </div>
                 <p className="text-muted-foreground">
                   {pitchers.length} pitchers •{' '}
