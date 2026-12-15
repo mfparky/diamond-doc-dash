@@ -2,7 +2,7 @@ import { Pitcher } from '@/types/pitcher';
 import { StatusBadge } from './StatusBadge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, TrendingDown, Target, Gauge, Calendar, Share2 } from 'lucide-react';
+import { TrendingUp, TrendingDown, Target, Gauge, Calendar, Share2, Flame, ArrowDownRight } from 'lucide-react';
 import { getDaysRestNeeded } from '@/types/pitcher';
 import { getPulseLevel, getPulseColorClasses, DEFAULT_MAX_WEEKLY_PITCHES } from '@/lib/pulse-status';
 import { useToast } from '@/hooks/use-toast';
@@ -129,6 +129,29 @@ export function PitcherCard({ pitcher, onClick, maxWeeklyPitches = DEFAULT_MAX_W
           </div>
         </div>
 
+        {/* Arm flags — workload spike or last-outing deviations vs season baseline */}
+        {pitcher.armFlags && (pitcher.armFlags.workloadSpike || pitcher.armFlags.veloDrop || pitcher.armFlags.strikeDrop) && (
+          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border/50 pt-3">
+            {pitcher.armFlags.workloadSpike && pitcher.armFlags.workloadRatio !== null && (
+              <span className="inline-flex items-center gap-1 rounded-sm bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning">
+                <Flame className="w-3 h-3" />
+                Workload spike ({pitcher.armFlags.workloadRatio.toFixed(1)}× usual)
+              </span>
+            )}
+            {pitcher.armFlags.veloDrop && pitcher.armFlags.veloDelta !== null && (
+              <span className="inline-flex items-center gap-1 rounded-sm bg-status-danger/10 px-1.5 py-0.5 text-[10px] font-medium text-status-danger">
+                <ArrowDownRight className="w-3 h-3" />
+                Velo {Math.abs(Math.round(pitcher.armFlags.veloDelta))}mph below avg
+              </span>
+            )}
+            {pitcher.armFlags.strikeDrop && pitcher.armFlags.strikeDelta !== null && (
+              <span className="inline-flex items-center gap-1 rounded-sm bg-status-caution/10 px-1.5 py-0.5 text-[10px] font-medium text-status-caution">
+                <ArrowDownRight className="w-3 h-3" />
+                Strike% {Math.abs(Math.round(pitcher.armFlags.strikeDelta))}pts below avg
+              </span>
+            )}
+          </div>
+        )}
 
         {pitcher.notes && (
           <p className="mt-3 text-sm text-muted-foreground line-clamp-2 border-t border-border/50 pt-3">
